@@ -171,16 +171,29 @@ orderForm.addEventListener('submit', (e) => {
             return response.json();
         })
         .then((order) => {
+            // Monta o item com createElement/textContent (e não innerHTML) para que o nome
+            // digitado seja sempre exibido como texto, nunca interpretado como HTML (evita XSS).
             const item = document.createElement('li');
             item.className = 'order-item';
-            item.innerHTML = `
-                <span><strong>#${order.id}</strong> ${name} - ${quantity}x ${selectedProduct.name} (${size}) - R$ ${totalText}</span>
-                <button type="button" class="order-remove" aria-label="Remover item">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
-            `;
 
-            item.querySelector('.order-remove').addEventListener('click', () => {
+            const description = document.createElement('span');
+            const orderNumber = document.createElement('strong');
+            orderNumber.textContent = `#${order.id}`;
+            description.appendChild(orderNumber);
+            description.append(` ${name} - ${quantity}x ${selectedProduct.name} (${size}) - R$ ${totalText}`);
+
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'order-remove';
+            removeButton.setAttribute('aria-label', 'Remover item');
+
+            const trashIcon = document.createElement('i');
+            trashIcon.className = 'fa-solid fa-trash';
+            removeButton.appendChild(trashIcon);
+
+            item.append(description, removeButton);
+
+            removeButton.addEventListener('click', () => {
                 fetch(`http://localhost:8000/orders/${order.id}`, {
                     method: 'DELETE',
                 })
