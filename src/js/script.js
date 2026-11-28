@@ -163,7 +163,13 @@ orderForm.addEventListener('submit', (e) => {
             quantity: quantity,
         }),
     })
-        .then((response) => response.json())
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error('Erro ao criar pedido');
+            }
+
+            return response.json();
+        })
         .then((order) => {
             const item = document.createElement('li');
             item.className = 'order-item';
@@ -194,6 +200,9 @@ orderForm.addEventListener('submit', (e) => {
             orderList.appendChild(item);
             orderForm.reset();
             updateOrderEmptyState();
+        })
+        .catch((error) => {
+            console.error(error);
         });
 });
 
