@@ -173,7 +173,7 @@ DB_NAME=starbucks_db
 | `DB_NAME` | sim | — | nome do banco |
 | `DB_HOST` | não (Java) | `localhost` | endereço do banco |
 | `DB_PORT` | não (Java) | `5432` | porta do banco |
-| `SERVER_PORT` | não (só Java) | `8000` | porta da API Java |
+| `PORT` | não (só Java) | `8000` | porta da API Java |
 
 > O `.env` está no `.gitignore`. Nunca coloque credenciais direto no código.
 
