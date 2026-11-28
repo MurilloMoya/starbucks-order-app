@@ -6,7 +6,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Libera o front-end (aberto em outra origem, ex.: Live Server na porta 5501) para chamar a API.
- * Equivale ao app.add_middleware(CORSMiddleware, allow_origins=["*"], ...) do main.py.
  *
  * Em produção, troque "*" pelo domínio real do front.
  */

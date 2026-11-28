@@ -24,8 +24,8 @@ import java.util.stream.Collectors;
 /**
  * Tratamento de erros centralizado: transforma exceções em respostas JSON.
  *
- * No FastAPI isso já vem pronto (HTTPException vira {"detail": ...} e erro do Pydantic vira 422).
- * No Spring a gente declara aqui, num lugar só, em vez de espalhar try/catch pelos controllers.
+ * Fica tudo declarado aqui, num lugar só, em vez de espalhar try/catch pelos controllers.
+ * Todos os erros seguem o formato {"detail": ...} definido pelo contrato da API.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -80,14 +80,14 @@ public class GlobalExceptionHandler {
         return singleError(ex.getName(), message);
     }
 
-    /** Rota inexistente -> 404 com o mesmo corpo do FastAPI. */
+    /** Rota inexistente -> 404 {"detail": "Not Found"}. */
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public DetailResponse handleUnknownRoute(NoResourceFoundException ex) {
         return new DetailResponse("Not Found");
     }
 
-    /** Método HTTP não suportado na rota (ex.: PUT /orders) -> 405 com o mesmo corpo do FastAPI. */
+    /** Método HTTP não suportado na rota (ex.: PUT /orders) -> 405 {"detail": "Method Not Allowed"}. */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     public DetailResponse handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {

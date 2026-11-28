@@ -9,20 +9,20 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Escreve datas no mesmo formato do Pydantic/Python (datetime.isoformat()):
+ * Escreve datas no formato ISO usado pelo contrato da API (o mesmo do datetime.isoformat()):
  * - com microssegundos: sempre 6 dígitos -> "2026-11-28T18:22:57.610000"
  * - sem microssegundos: sem fração        -> "2026-11-28T18:22:57"
  *
- * Por quê: o formato padrão do Java corta zeros à direita ("...57.61"), o que deixaria
- * o JSON diferente da versão em Python. O PostgreSQL guarda até microssegundos,
+ * Por quê: o formato padrão do Jackson corta zeros à direita ("...57.61"), o que mudaria
+ * o formato do created_at entre um pedido e outro. O PostgreSQL guarda até microssegundos,
  * então não há nanossegundos a perder.
  */
-public class PythonIsoDateTimeSerializer extends StdSerializer<LocalDateTime> {
+public class IsoMicrosecondsDateTimeSerializer extends StdSerializer<LocalDateTime> {
 
     private static final DateTimeFormatter WITHOUT_FRACTION = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
     private static final DateTimeFormatter WITH_MICROSECONDS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS");
 
-    public PythonIsoDateTimeSerializer() {
+    public IsoMicrosecondsDateTimeSerializer() {
         super(LocalDateTime.class);
     }
 

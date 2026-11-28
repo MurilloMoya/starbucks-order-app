@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Rotas de pedidos. Equivale ao @app.post("/orders") e @app.delete("/orders/{order_id}") do main.py.
+ * Rotas de pedidos: criar (POST /orders) e excluir (DELETE /orders/{order_id}).
  *
- * Os dois métodos devolvem 200 (padrão do Spring), igual ao FastAPI.
- * Por convenção REST um POST de criação devolveria 201, mas aqui o contrato
- * precisa ficar idêntico ao da versão em Python.
+ * Os dois métodos devolvem 200 (padrão do Spring).
+ * Por convenção REST um POST de criação devolveria 201, mas o contrato da API
+ * já publicado define 200 e foi mantido para não quebrar clientes.
  */
 @RestController
 @RequestMapping("/orders")

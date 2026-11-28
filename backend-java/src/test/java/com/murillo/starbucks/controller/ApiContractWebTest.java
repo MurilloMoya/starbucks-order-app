@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Testa só a camada web (controllers + tratamento de erros + JSON), com os services mockados.
- * O objetivo é travar o contrato da API: rotas, nomes de campos e status codes iguais aos do FastAPI.
+ * O objetivo é travar o contrato da API que o front-end usa: rotas, nomes de campos e status codes.
  */
 @WebMvcTest(controllers = {ProductController.class, OrderController.class})
 class ApiContractWebTest {
@@ -73,7 +73,7 @@ class ApiContractWebTest {
                         .content("""
                                 {"customer_name": "Murillo", "product_id": 2, "size": "Médio", "quantity": 2}
                                 """))
-                .andExpect(status().isOk()) // 200, igual ao FastAPI (não 201)
+                .andExpect(status().isOk()) // o contrato define 200 (não 201)
                 .andExpect(jsonPath("$.id").value(9))
                 .andExpect(jsonPath("$.customer_name").value("Murillo"))
                 .andExpect(jsonPath("$.product_id").value(2))
@@ -83,15 +83,15 @@ class ApiContractWebTest {
     }
 
     /*
-     * O Pydantic sempre escreve 6 dígitos de microssegundos (".610000") e omite a fração
-     * quando ela é zero. Estes casos garantem que o Java formata igual.
+     * O contrato da API usa sempre 6 dígitos de microssegundos (".610000") e omite a fração
+     * quando ela é zero. Estes casos garantem esse formato.
      */
     @ParameterizedTest
     @CsvSource({
             "610000000, 2026-11-28T18:22:57.610000",
             "0,         2026-11-28T18:22:57"
     })
-    void postOrder_createdAtUsesSameFormatAsPydantic(int nanos, String expected) throws Exception {
+    void postOrder_createdAtUsesSixDigitMicroseconds(int nanos, String expected) throws Exception {
         when(orderService.createOrder(any(OrderCreateRequest.class))).thenReturn(new OrderResponse(
                 9, "Murillo", 2, "Grande", 1, LocalDateTime.of(2026, 11, 28, 18, 22, 57, nanos)));
 
@@ -212,7 +212,7 @@ class ApiContractWebTest {
     }
 
     @Test
-    void unknownRoute_returns404LikeFastApi() throws Exception {
+    void unknownRoute_returns404WithDetail() throws Exception {
         mockMvc.perform(get("/rota-que-nao-existe"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Not Found"));

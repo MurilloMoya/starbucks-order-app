@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Rotas de produtos. Equivale ao @app.get("/products") do main.py.
+ * Rotas de produtos.
  * O controller só recebe a requisição e delega; a regra fica no service.
  */
 @RestController

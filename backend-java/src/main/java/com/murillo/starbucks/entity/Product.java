@@ -10,9 +10,9 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 
 /**
- * Mapeia a tabela "products". Equivale à classe Product do models.py.
+ * Mapeia a tabela "products".
  *
- * De propósito, NÃO existe aqui uma lista de pedidos (o "orders = relationship(...)" do Python):
+ * De propósito, NÃO existe aqui uma lista de pedidos (@OneToMany):
  * nenhuma rota precisa navegar de produto para pedidos, e mapear só um lado
  * elimina o risco de recursão infinita (produto -> pedidos -> produto -> ...).
  */

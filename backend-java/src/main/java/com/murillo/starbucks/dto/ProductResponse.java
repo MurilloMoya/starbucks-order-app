@@ -3,10 +3,11 @@ package com.murillo.starbucks.dto;
 import com.murillo.starbucks.entity.Product;
 
 /**
- * Produto devolvido pela API. Equivale ao schemas.ProductOut do Python.
+ * Produto devolvido pela API.
  *
- * Os preços são double aqui (e BigDecimal na entity) para o JSON sair igual ao do Python:
- * o Pydantic declara "float" e devolve 15.9; um BigDecimal sairia como 15.90.
+ * Os preços são double aqui (e BigDecimal na entity) porque o contrato da API publica
+ * os preços como 15.9; um BigDecimal sairia como 15.90. O cálculo e o armazenamento
+ * continuam em BigDecimal, sem erro de arredondamento.
  */
 public record ProductResponse(
         Integer id,

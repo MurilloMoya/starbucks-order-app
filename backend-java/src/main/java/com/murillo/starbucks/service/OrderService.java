@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Regras de negócio de pedidos.
  *
- * O @Transactional faz o papel do db.commit() do Python: se o método terminar bem,
+ * O @Transactional controla a transação: se o método terminar bem,
  * o Spring confirma a transação; se lançar exceção, desfaz tudo (rollback).
  */
 @Service

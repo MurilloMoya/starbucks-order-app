@@ -15,7 +15,7 @@ import org.hibernate.generator.EventType;
 import java.time.LocalDateTime;
 
 /**
- * Mapeia a tabela "orders". Equivale à classe Order do models.py.
+ * Mapeia a tabela "orders".
  */
 @Entity
 @Table(name = "orders")
@@ -44,10 +44,9 @@ public class Order {
     private Integer quantity;
 
     /*
-     * O valor vem do "default now()" do banco, igual ao server_default=func.now() do Python.
+     * O valor vem do "default now()" do banco.
      * insertable/updatable = false: o Java não envia essa coluna no INSERT.
-     * @Generated: depois do INSERT, o Hibernate lê o valor que o banco gerou
-     * (o papel do db.refresh(new_order) no Python).
+     * @Generated: depois do INSERT, o Hibernate lê o valor que o banco gerou.
      */
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", insertable = false, updatable = false)

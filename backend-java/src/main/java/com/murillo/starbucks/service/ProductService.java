@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * Regras de negócio de produtos.
  *
- * O repository chega pelo construtor (injeção de dependência): é o equivalente
- * ao "db: Session = Depends(get_db)" do FastAPI, só que resolvido pelo Spring.
+ * O repository chega pelo construtor (injeção de dependência): quem cria e entrega
+ * a instância é o Spring, e o teste pode passar um mock no lugar.
  */
 @Service
 public class ProductService {

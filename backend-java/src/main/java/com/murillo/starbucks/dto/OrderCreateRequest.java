@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Corpo do POST /orders. Equivale ao schemas.OrderCreate do Python.
+ * Corpo do POST /orders.
  *
  * As anotações são as regras de validação (Bean Validation). Se alguma falhar,
- * o controller nem é executado e a API responde 422, como o Pydantic faria.
+ * o controller nem é executado e a API responde 422.
  * Os valores de "size" são exatamente os que o <select> do index.html envia.
  */
 public record OrderCreateRequest(
@@ -30,7 +30,7 @@ public record OrderCreateRequest(
         Integer quantity
 ) {
 
-    /** Valor padrão de quantity, igual ao "quantity: int = 1" do Python. */
+    /** Valor usado quando o cliente não envia quantity. */
     private static final int DEFAULT_QUANTITY = 1;
 
     // Construtor compacto do record: roda antes de os campos serem atribuídos.
