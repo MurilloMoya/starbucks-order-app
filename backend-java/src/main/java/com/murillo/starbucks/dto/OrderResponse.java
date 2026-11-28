@@ -1,5 +1,7 @@
 package com.murillo.starbucks.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.murillo.starbucks.config.PythonIsoDateTimeSerializer;
 import com.murillo.starbucks.entity.Order;
 
 import java.time.LocalDateTime;
@@ -16,6 +18,7 @@ public record OrderResponse(
         Integer productId,
         String size,
         Integer quantity,
+        @JsonSerialize(using = PythonIsoDateTimeSerializer.class)
         LocalDateTime createdAt
 ) {
 

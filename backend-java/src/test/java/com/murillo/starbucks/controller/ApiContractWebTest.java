@@ -7,6 +7,8 @@ import com.murillo.starbucks.exception.ResourceNotFoundException;
 import com.murillo.starbucks.service.OrderService;
 import com.murillo.starbucks.service.ProductService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -78,6 +80,27 @@ class ApiContractWebTest {
                 .andExpect(jsonPath("$.size").value("Médio"))
                 .andExpect(jsonPath("$.quantity").value(2))
                 .andExpect(jsonPath("$.created_at").value("2026-11-28T18:22:57.259901"));
+    }
+
+    /*
+     * O Pydantic sempre escreve 6 dígitos de microssegundos (".610000") e omite a fração
+     * quando ela é zero. Estes casos garantem que o Java formata igual.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "610000000, 2026-11-28T18:22:57.610000",
+            "0,         2026-11-28T18:22:57"
+    })
+    void postOrder_createdAtUsesSameFormatAsPydantic(int nanos, String expected) throws Exception {
+        when(orderService.createOrder(any(OrderCreateRequest.class))).thenReturn(new OrderResponse(
+                9, "Murillo", 2, "Grande", 1, LocalDateTime.of(2026, 11, 28, 18, 22, 57, nanos)));
+
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"customer_name": "Murillo", "product_id": 2, "size": "Grande"}
+                                """))
+                .andExpect(jsonPath("$.created_at").value(expected));
     }
 
     @Test
