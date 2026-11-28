@@ -1,3 +1,5 @@
+const API_URL = 'http://localhost:8080';
+
 const mobileBtn = document.querySelector('.btn-mobile');
 const navLinks = document.getElementById('nav-links');
 const icon = document.querySelector('.btn-mobile i')
@@ -105,7 +107,7 @@ revealTextTargets.forEach((el) => revealObserver.observe(el));
 const orderProductSelect = document.getElementById('order-product');
 let products = [];
 
-fetch('http://localhost:8000/products')
+fetch(`${API_URL}/products`)
     .then((response) => response.json())
     .then((data) => {
         products = data;
@@ -153,7 +155,7 @@ orderForm.addEventListener('submit', (e) => {
     let totalText = total.toFixed(2);
     totalText = totalText.replace('.', ',');
 
-    fetch('http://localhost:8000/orders', {
+    fetch(`${API_URL}/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -194,7 +196,7 @@ orderForm.addEventListener('submit', (e) => {
             item.append(description, removeButton);
 
             removeButton.addEventListener('click', () => {
-                fetch(`http://localhost:8000/orders/${order.id}`, {
+                fetch(`${API_URL}/orders/${order.id}`, {
                     method: 'DELETE',
                 })
                     .then((response) => {

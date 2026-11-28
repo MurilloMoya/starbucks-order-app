@@ -173,13 +173,13 @@ DB_NAME=starbucks_db
 | `DB_NAME` | sim | — | nome do banco |
 | `DB_HOST` | não (Java) | `localhost` | endereço do banco |
 | `DB_PORT` | não (Java) | `5432` | porta do banco |
-| `PORT` | não (só Java) | `8000` | porta da API Java |
+| `PORT` | não (só Java) | `8080` | porta da API Java |
 
 > O `.env` está no `.gitignore`. Nunca coloque credenciais direto no código.
 
 ### 4. Rode UMA das versões do back-end
 
-As duas usam a porta **8000**, que é a porta que o front-end chama. Rode só uma de cada vez.
+O front-end chama a API em `http://localhost:8080` (constante `API_URL` no topo de `src/js/script.js`), a porta padrão da versão Java.
 
 #### Opção A — Python (FastAPI)
 
