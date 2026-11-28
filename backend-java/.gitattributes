@@ -1,0 +1,4 @@
+# O script mvnw precisa de quebras de linha Unix (LF) para rodar no Git Bash/Linux;
+# o mvnw.cmd precisa de CRLF para rodar no cmd do Windows.
+/mvnw text eol=lf
+*.cmd text eol=crlf
