@@ -1,3 +1,5 @@
+const API_URL = 'http://localhost:8080';
+
 const mobileBtn = document.querySelector('.btn-mobile');
 const navLinks = document.getElementById('nav-links');
 const icon = document.querySelector('.btn-mobile i')
@@ -102,11 +104,58 @@ const revealObserver = new IntersectionObserver(
 revealTargets.forEach((el) => revealObserver.observe(el));
 revealTextTargets.forEach((el) => revealObserver.observe(el));
 
+const API_OFFLINE_MESSAGE = 'Não foi possível falar com o servidor. Verifique se a API está rodando e tente de novo.';
+const PRODUCTS_NOT_LOADED_MESSAGE = 'Não foi possível carregar os produtos. Verifique se a API está rodando e recarregue a página.';
+
+const orderError = document.getElementById('order-error');
+const orderErrorText = document.getElementById('order-error-text');
+
+function showOrderError(message) {
+    orderErrorText.textContent = message;
+    orderError.classList.remove('hide');
+}
+
+function hideOrderError() {
+    orderError.classList.add('hide');
+}
+
+// Transforma o "detail" de erro da API em texto para o usuário.
+// Ele pode ser uma frase ({"detail": "Produto não encontrado"})
+// ou uma lista de campos inválidos ({"detail": [{"field": ..., "message": ...}]}).
+function getErrorMessage(data) {
+    if (data && typeof data.detail === 'string') {
+        return data.detail;
+    }
+    if (data && Array.isArray(data.detail)) {
+        return data.detail.map((error) => error.message).join(' ');
+    }
+    return 'Algo deu errado. Tente de novo.';
+}
+
+// Chama a API e devolve o JSON da resposta. Se a API estiver fora do ar ou responder
+// com erro, a Promise é rejeitada com uma mensagem pronta para mostrar na tela.
+function requestApi(path, options) {
+    return fetch(`${API_URL}${path}`, options)
+        .catch(() => {
+            throw new Error(API_OFFLINE_MESSAGE);
+        })
+        .then((response) =>
+            response.json()
+                .catch(() => null)
+                .then((data) => {
+                    if (!response.ok) {
+                        throw new Error(getErrorMessage(data));
+                    }
+
+                    return data;
+                })
+        );
+}
+
 const orderProductSelect = document.getElementById('order-product');
 let products = [];
 
-fetch('http://localhost:8000/products')
-    .then((response) => response.json())
+requestApi('/products')
     .then((data) => {
         products = data;
         orderProductSelect.innerHTML = '';
@@ -117,6 +166,10 @@ fetch('http://localhost:8000/products')
             option.textContent = product.name;
             orderProductSelect.appendChild(option);
         });
+    })
+    .catch((error) => {
+        showOrderError(PRODUCTS_NOT_LOADED_MESSAGE);
+        console.error(error);
     });
 
 function getSizePrice(product, size) {
@@ -148,12 +201,18 @@ orderForm.addEventListener('submit', (e) => {
         }
     }
 
+    // Sem produtos carregados (API fora do ar) não há como calcular o preço nem enviar o pedido.
+    if (!selectedProduct) {
+        showOrderError(PRODUCTS_NOT_LOADED_MESSAGE);
+        return;
+    }
+
     const unitPrice = getSizePrice(selectedProduct, size);
     const total = unitPrice * quantity;
     let totalText = total.toFixed(2);
     totalText = totalText.replace('.', ',');
 
-    fetch('http://localhost:8000/orders', {
+    requestApi('/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -163,30 +222,42 @@ orderForm.addEventListener('submit', (e) => {
             quantity: quantity,
         }),
     })
-        .then((response) => response.json())
         .then((order) => {
+            // Monta o item com createElement/textContent (e não innerHTML) para que o nome
+            // digitado seja sempre exibido como texto, nunca interpretado como HTML (evita XSS).
             const item = document.createElement('li');
             item.className = 'order-item';
-            item.innerHTML = `
-                <span><strong>#${order.id}</strong> ${name} - ${quantity}x ${selectedProduct.name} (${size}) - R$ ${totalText}</span>
-                <button type="button" class="order-remove" aria-label="Remover item">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
-            `;
 
-            item.querySelector('.order-remove').addEventListener('click', () => {
-                fetch(`http://localhost:8000/orders/${order.id}`, {
-                    method: 'DELETE',
-                })
-                    .then((response) => {
-                        if (!response.ok) {
-                            throw new Error('Erro ao remover pedido');
-                        }
+            const description = document.createElement('span');
+            const orderNumber = document.createElement('strong');
+            orderNumber.textContent = `#${order.id}`;
+            description.appendChild(orderNumber);
+            description.append(` ${name} - ${quantity}x ${selectedProduct.name} (${size}) - R$ ${totalText}`);
 
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'order-remove';
+            removeButton.setAttribute('aria-label', 'Remover item');
+
+            const trashIcon = document.createElement('i');
+            trashIcon.className = 'fa-solid fa-trash';
+            removeButton.appendChild(trashIcon);
+
+            item.append(description, removeButton);
+
+            removeButton.addEventListener('click', () => {
+                // Evita um segundo clique enquanto a exclusão ainda está em andamento.
+                removeButton.disabled = true;
+
+                requestApi(`/orders/${order.id}`, { method: 'DELETE' })
+                    .then(() => {
                         item.remove();
                         updateOrderEmptyState();
+                        hideOrderError();
                     })
                     .catch((error) => {
+                        removeButton.disabled = false;
+                        showOrderError(error.message);
                         console.error(error);
                     });
             });
@@ -194,6 +265,12 @@ orderForm.addEventListener('submit', (e) => {
             orderList.appendChild(item);
             orderForm.reset();
             updateOrderEmptyState();
+            hideOrderError();
+        })
+        .catch((error) => {
+            // O formulário não é limpo, para o usuário corrigir e tentar de novo.
+            showOrderError(error.message);
+            console.error(error);
         });
 });
 

@@ -208,6 +208,7 @@
               id="order-name"
               name="name"
               placeholder="Seu nome"
+              maxlength="50"
               required
             />
           </div>
@@ -254,6 +255,11 @@
           <button type="submit" class="btn btn-default">
             <i class="fa-solid fa-cart-plus"></i> Adicionar ao pedido
           </button>
+
+          <p class="order-error hide" id="order-error" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span id="order-error-text"></span>
+          </p>
         </form>
 
         <ul class="order-list" id="order-list"></ul>
