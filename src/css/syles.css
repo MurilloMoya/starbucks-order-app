@@ -424,6 +424,28 @@ a.btn {
         margin-right: 4px;
       }
     }
+
+    .order-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--color-error-2);
+      background-color: var(--color-error-1);
+      color: var(--color-error-3);
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.4;
+
+      i {
+        margin-top: 2px;
+      }
+
+      &.hide {
+        display: none;
+      }
+    }
   }
 
   .order-list {
@@ -462,6 +484,11 @@ a.btn {
         &:hover {
           color: var(--color-primary-3);
         }
+
+        &:disabled {
+          color: var(--color-neutral-3);
+          cursor: progress;
+        }
       }
     }
   }
@@ -496,7 +523,8 @@ a.btn {
         grid-column: 1 / -1;
       }
 
-      .btn-default {
+      .btn-default,
+      .order-error {
         grid-column: 1 / -1;
       }
     }
