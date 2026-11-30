@@ -155,6 +155,11 @@ DB_NAME=starbucks_db
 
 > O `.env` está no `.gitignore`. Nunca coloque credenciais direto no código. Variáveis de ambiente definidas no sistema têm prioridade sobre o `.env`.
 
+O Spring lê o `.env` no formato `.properties` do Java, que é diferente do formato `dotenv`:
+- escreva os valores **sem aspas** (`DB_PASSWORD="abc"` faria as aspas virarem parte da senha);
+- evite `\` nos valores, porque ela é tratada como caractere de escape (`ab\cd` vira `abcd`);
+- não use `export` antes das variáveis.
+
 A API encontra o `.env` quando é iniciada **da raiz do repositório** (ex.: pela IDE) ou **de dentro de `backend-java/`** (ex.: `./mvnw spring-boot:run`). Se iniciar de outra pasta, defina as variáveis no sistema.
 
 ### 4. Rode a API
