@@ -155,6 +155,8 @@ DB_NAME=starbucks_db
 
 > O `.env` está no `.gitignore`. Nunca coloque credenciais direto no código. Variáveis de ambiente definidas no sistema têm prioridade sobre o `.env`.
 
+A API encontra o `.env` quando é iniciada **da raiz do repositório** (ex.: pela IDE) ou **de dentro de `backend-java/`** (ex.: `./mvnw spring-boot:run`). Se iniciar de outra pasta, defina as variáveis no sistema.
+
 ### 4. Rode a API
 ```bash
 cd backend-java
