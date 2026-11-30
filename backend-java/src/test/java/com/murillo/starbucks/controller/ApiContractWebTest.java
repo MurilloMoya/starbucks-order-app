@@ -163,6 +163,22 @@ class ApiContractWebTest {
                 .andExpect(jsonPath("$.detail[0].field").value("product_id"));
     }
 
+    /* Números com casas decimais em campos inteiros devem ser recusados, não truncados (2.7 -> 2). */
+    @ParameterizedTest
+    @CsvSource({
+            "'{\"customer_name\": \"Murillo\", \"product_id\": 1, \"size\": \"Grande\", \"quantity\": 2.7}', quantity",
+            "'{\"customer_name\": \"Murillo\", \"product_id\": 1.9, \"size\": \"Grande\"}',                   product_id"
+    })
+    void postOrder_withDecimalInIntegerField_returns422(String body, String field) throws Exception {
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail[0].field").value(field));
+
+        verify(orderService, never()).createOrder(any());
+    }
+
     @Test
     void postOrder_withMalformedJson_returns422() throws Exception {
         mockMvc.perform(post("/orders")
