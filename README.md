@@ -189,7 +189,7 @@ cd backend-java
 ./mvnw test
 ```
 
-São 26 testes, em três níveis:
+Os testes estão divididos em três níveis:
 - **Unitários** (`service/`): regras de negócio com JUnit 5 e Mockito, sem banco.
 - **Contrato da API** (`ApiContractWebTest`): MockMvc conferindo rotas, nomes dos campos JSON, status codes, erros e CORS.
 - **Integração** (`OrderApiIntegrationTest`): a aplicação inteira contra um PostgreSQL real, criado pelo Testcontainers e descartado no fim do teste.
