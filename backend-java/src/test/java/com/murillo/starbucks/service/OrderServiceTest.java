@@ -78,24 +78,21 @@ class OrderServiceTest {
     }
 
     @Test
-    void deleteOrder_withExistingOrder_deletesIt() {
-        Order order = new Order("Murillo", productWithId(1), "Pequeno", 1);
-        when(orderRepository.findById(5)).thenReturn(Optional.of(order));
+    void deleteOrder_whenOneRowIsDeleted_succeeds() {
+        when(orderRepository.deleteOrderAndCount(5)).thenReturn(1);
 
         orderService.deleteOrder(5);
 
-        verify(orderRepository).delete(order);
+        verify(orderRepository).deleteOrderAndCount(5);
     }
 
     @Test
-    void deleteOrder_withUnknownOrder_throwsNotFoundAndDoesNotDelete() {
-        when(orderRepository.findById(5)).thenReturn(Optional.empty());
+    void deleteOrder_whenNoRowIsDeleted_throwsNotFound() {
+        when(orderRepository.deleteOrderAndCount(5)).thenReturn(0);
 
         assertThatThrownBy(() -> orderService.deleteOrder(5))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Pedido não encontrado");
-
-        verify(orderRepository, never()).delete(any());
     }
 
     private static Product productWithId(int id) {

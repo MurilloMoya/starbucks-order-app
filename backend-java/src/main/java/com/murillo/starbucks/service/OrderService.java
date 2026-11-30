@@ -48,9 +48,9 @@ public class OrderService {
 
     @Transactional
     public void deleteOrder(Integer orderId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException(ORDER_NOT_FOUND));
-
-        orderRepository.delete(order);
+        int deletedRows = orderRepository.deleteOrderAndCount(orderId);
+        if (deletedRows == 0) {
+            throw new ResourceNotFoundException(ORDER_NOT_FOUND);
+        }
     }
 }
