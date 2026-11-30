@@ -180,6 +180,18 @@ class ApiContractWebTest {
     }
 
     @Test
+    void postOrder_withIntegerOutOfRange_returns422PointingToTheField() throws Exception {
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"customer_name": "Murillo", "product_id": 1, "size": "Grande", "quantity": 99999999999}
+                                """))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail[0].field").value("quantity"))
+                .andExpect(jsonPath("$.detail[0].message").value("Valor inválido para este campo"));
+    }
+
+    @Test
     void postOrder_withMalformedJson_returns422() throws Exception {
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)

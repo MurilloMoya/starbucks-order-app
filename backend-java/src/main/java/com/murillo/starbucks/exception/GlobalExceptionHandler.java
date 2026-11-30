@@ -56,19 +56,38 @@ public class GlobalExceptionHandler {
         return new ValidationErrorResponse(errors);
     }
 
-    /** Corpo ausente, JSON quebrado ou tipo errado (ex.: "product_id": "abc") -> 422. */
+    /**
+     * Corpo ausente, JSON quebrado ou valor inválido num campo
+     * (ex.: "product_id": "abc", "quantity": 2.7 ou um número grande demais) -> 422.
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public ValidationErrorResponse handleUnreadableBody(HttpMessageNotReadableException ex) {
-        if (ex.getMostSpecificCause() instanceof JsonMappingException mappingError
-                && !mappingError.getPath().isEmpty()) {
+        JsonMappingException mappingError = findMappingError(ex);
+        if (mappingError != null && !mappingError.getPath().isEmpty()) {
             // O caminho já vem com os nomes do JSON (snake_case).
             String field = mappingError.getPath().stream()
                     .map(JsonMappingException.Reference::getFieldName)
                     .collect(Collectors.joining("."));
-            return singleError(field, "Valor com tipo inválido");
+            return singleError(field, "Valor inválido para este campo");
         }
         return singleError("body", "Corpo da requisição ausente ou com JSON inválido");
+    }
+
+    /**
+     * Procura, na cadeia de causas, o primeiro JsonMappingException: é ele que guarda
+     * o caminho do campo. A causa mais profunda nem sempre é ele (num número grande demais,
+     * por exemplo, ela é um InputCoercionException, que não sabe qual campo falhou).
+     */
+    private static JsonMappingException findMappingError(Throwable ex) {
+        Throwable cause = ex.getCause();
+        while (cause != null) {
+            if (cause instanceof JsonMappingException mappingError) {
+                return mappingError;
+            }
+            cause = cause.getCause();
+        }
+        return null;
     }
 
     /** Parâmetro da URL com tipo errado (ex.: DELETE /orders/abc) -> 422. */
