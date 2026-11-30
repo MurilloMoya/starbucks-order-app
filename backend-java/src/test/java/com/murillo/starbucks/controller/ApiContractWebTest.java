@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -216,6 +217,27 @@ class ApiContractWebTest {
         mockMvc.perform(get("/rota-que-nao-existe"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Not Found"));
+    }
+
+    @Test
+    void unsupportedHttpMethod_returns405WithAllowHeader() throws Exception {
+        mockMvc.perform(put("/orders"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().exists("Allow"))
+                .andExpect(jsonPath("$.detail").value("Method Not Allowed"));
+    }
+
+    @Test
+    void postOrder_withUnsupportedContentType_returns415NotServerError() throws Exception {
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("""
+                                {"customer_name": "Murillo", "product_id": 1, "size": "Grande"}
+                                """))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.detail").value("Unsupported Media Type"));
+
+        verify(orderService, never()).createOrder(any());
     }
 
     @Test

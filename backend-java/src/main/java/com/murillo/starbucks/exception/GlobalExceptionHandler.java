@@ -8,14 +8,15 @@ import com.murillo.starbucks.dto.ValidationErrorResponse.FieldErrorDetail;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Comparator;
 import java.util.List;
@@ -80,26 +81,37 @@ public class GlobalExceptionHandler {
         return singleError(ex.getName(), message);
     }
 
-    /** Rota inexistente -> 404 {"detail": "Not Found"}. */
-    @ExceptionHandler(NoResourceFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public DetailResponse handleUnknownRoute(NoResourceFoundException ex) {
-        return new DetailResponse("Not Found");
-    }
-
-    /** Método HTTP não suportado na rota (ex.: PUT /orders) -> 405 {"detail": "Method Not Allowed"}. */
-    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
-    public DetailResponse handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
-        return new DetailResponse("Method Not Allowed");
-    }
-
-    /** Qualquer erro inesperado -> 500, registrando o erro completo no log (nunca engolir a exceção). */
+    /**
+     * Todas as outras exceções.
+     *
+     * 1) Erros de requisição que o próprio Spring MVC já classifica (rota inexistente -> 404,
+     *    método não suportado -> 405, Content-Type não suportado -> 415 etc.) implementam
+     *    a interface ErrorResponse, que já traz o status e os cabeçalhos certos (ex.: "Allow" no 405).
+     *    Devolvemos esse status com {"detail": "<nome do status>"}, ex.: {"detail": "Not Found"}.
+     * 2) Qualquer outra coisa é um erro inesperado -> 500, com o erro completo no log
+     *    (nunca engolir a exceção).
+     */
     @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public DetailResponse handleUnexpected(Exception ex) {
+    public ResponseEntity<DetailResponse> handleOtherErrors(Exception ex) {
+        if (ex instanceof ErrorResponse requestError) {
+            HttpStatusCode status = requestError.getStatusCode();
+            if (status.is5xxServerError()) {
+                log.error("Erro do servidor ao processar a requisição", ex);
+            }
+            return ResponseEntity.status(status)
+                    .headers(requestError.getHeaders())
+                    .body(new DetailResponse(reasonPhrase(status)));
+        }
+
         log.error("Erro inesperado ao processar a requisição", ex);
-        return new DetailResponse("Erro interno do servidor");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new DetailResponse("Erro interno do servidor"));
+    }
+
+    /** Nome padrão do status HTTP (ex.: 415 -> "Unsupported Media Type"). */
+    private static String reasonPhrase(HttpStatusCode status) {
+        HttpStatus knownStatus = HttpStatus.resolve(status.value());
+        return knownStatus != null ? knownStatus.getReasonPhrase() : "Erro na requisição";
     }
 
     private static ValidationErrorResponse singleError(String field, String message) {
