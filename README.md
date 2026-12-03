@@ -77,7 +77,7 @@ O corpo do erro de validação lista cada campo:
 ## 📁 Estrutura do projeto
 
 ```
-LanginPage_Starbucks_BC_PY/
+starbucks-order-app/
 ├── index.html
 ├── .env                      ← credenciais do banco (não versionado)
 ├── src/
