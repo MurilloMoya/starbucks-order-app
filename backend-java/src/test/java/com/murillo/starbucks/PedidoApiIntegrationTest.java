@@ -2,12 +2,12 @@ package com.murillo.starbucks;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.murillo.starbucks.entity.Order;
-import com.murillo.starbucks.entity.Product;
+import com.murillo.starbucks.dao.PedidoDAO;
+import com.murillo.starbucks.dao.ProdutoDAO;
 import com.murillo.starbucks.exception.ResourceNotFoundException;
-import com.murillo.starbucks.repository.OrderRepository;
-import com.murillo.starbucks.repository.ProductRepository;
-import com.murillo.starbucks.service.OrderService;
+import com.murillo.starbucks.model.Pedido;
+import com.murillo.starbucks.model.Produto;
+import com.murillo.starbucks.service.PedidoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -37,15 +37,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Teste de integração: sobe a aplicação inteira (controller -> service -> repository -> banco)
+ * Teste de integração: sobe a aplicação inteira (controller -> service -> DAO -> banco)
  * contra um PostgreSQL de verdade, criado no Docker pelo Testcontainers e apagado no final.
  *
- * Também prova que o mapeamento das entities passa no ddl-auto=validate.
+ * Também prova que o mapeamento das entidades passa no ddl-auto=validate.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
-class OrderApiIntegrationTest {
+class PedidoApiIntegrationTest {
 
     // @ServiceConnection faz o Spring usar este container no lugar do banco do .env
     @Container
@@ -60,16 +60,16 @@ class OrderApiIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Autowired
-    private OrderRepository orderRepository;
+    private PedidoDAO pedidoDAO;
 
     @Autowired
-    private ProductRepository productRepository;
+    private ProdutoDAO produtoDAO;
 
     @Autowired
-    private OrderService orderService;
+    private PedidoService pedidoService;
 
     @Test
-    void getProducts_returnsProductsFromDatabase() throws Exception {
+    void getProdutos_retornaProdutosDoBanco() throws Exception {
         mockMvc.perform(get("/products"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(7)))
@@ -78,7 +78,7 @@ class OrderApiIntegrationTest {
     }
 
     @Test
-    void createAndDeleteOrder_fullFlowAgainstRealDatabase() throws Exception {
+    void criarEExcluirPedido_fluxoCompletoNoBancoReal() throws Exception {
         // 1. cria o pedido
         String body = mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -93,19 +93,19 @@ class OrderApiIntegrationTest {
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
         JsonNode created = objectMapper.readTree(body);
-        int orderId = created.get("id").asInt();
+        int pedidoId = created.get("id").asInt();
         // created_at veio do "default now()" do banco, não do Java
         assertThat(created.get("created_at").isNull()).isFalse();
-        assertThat(orderRepository.existsById(orderId)).isTrue();
+        assertThat(pedidoDAO.existsById(pedidoId)).isTrue();
 
         // 2. exclui o pedido
-        mockMvc.perform(delete("/orders/{id}", orderId))
+        mockMvc.perform(delete("/orders/{id}", pedidoId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.detail").value("Pedido removido com sucesso"));
-        assertThat(orderRepository.existsById(orderId)).isFalse();
+        assertThat(pedidoDAO.existsById(pedidoId)).isFalse();
 
         // 3. excluir de novo -> 404
-        mockMvc.perform(delete("/orders/{id}", orderId))
+        mockMvc.perform(delete("/orders/{id}", pedidoId))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Pedido não encontrado"));
     }
@@ -116,18 +116,18 @@ class OrderApiIntegrationTest {
      * Repete várias vezes porque condição de corrida nem sempre aparece na primeira tentativa.
      */
     @Test
-    void deleteOrder_twoConcurrentDeletes_oneSucceedsAndTheOtherIsNotFound() throws Exception {
-        Product product = productRepository.findById(1).orElseThrow();
+    void excluirPedido_duasExclusoesSimultaneas_umaFuncionaEAOutraRetornaNaoEncontrado() throws Exception {
+        Produto produto = produtoDAO.findById(1).orElseThrow();
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
             for (int attempt = 0; attempt < 20; attempt++) {
-                Integer orderId = orderRepository.save(new Order("Concorrencia", product, "Grande", 1)).getId();
+                Integer pedidoId = pedidoDAO.save(new Pedido("Concorrencia", produto, "Grande", 1)).getId();
                 CountDownLatch startTogether = new CountDownLatch(1);
 
                 Callable<String> deleteTask = () -> {
                     startTogether.await();
                     try {
-                        orderService.deleteOrder(orderId);
+                        pedidoService.excluirPedido(pedidoId);
                         return "removido";
                     } catch (ResourceNotFoundException notFound) {
                         return "não encontrado";
@@ -139,7 +139,7 @@ class OrderApiIntegrationTest {
 
                 assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
                         .containsExactlyInAnyOrder("removido", "não encontrado");
-                assertThat(orderRepository.existsById(orderId)).isFalse();
+                assertThat(pedidoDAO.existsById(pedidoId)).isFalse();
             }
         } finally {
             executor.shutdownNow();
@@ -147,8 +147,8 @@ class OrderApiIntegrationTest {
     }
 
     @Test
-    void createOrder_withUnknownProduct_returns404AndSavesNothing() throws Exception {
-        long ordersBefore = orderRepository.count();
+    void criarPedido_comProdutoInexistente_retorna404ENaoSalvaNada() throws Exception {
+        long ordersBefore = pedidoDAO.count();
 
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -158,6 +158,6 @@ class OrderApiIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Produto não encontrado"));
 
-        assertThat(orderRepository.count()).isEqualTo(ordersBefore);
+        assertThat(pedidoDAO.count()).isEqualTo(ordersBefore);
     }
 }

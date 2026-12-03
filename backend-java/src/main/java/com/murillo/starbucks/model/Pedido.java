@@ -1,4 +1,4 @@
-package com.murillo.starbucks.entity;
+package com.murillo.starbucks.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "orders")
-public class Order {
+public class Pedido {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,7 +35,7 @@ public class Order {
      */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    private Produto product;
 
     @Column(name = "size", nullable = false, length = 20)
     private String size;
@@ -53,10 +53,10 @@ public class Order {
     private LocalDateTime createdAt;
 
     /** Construtor vazio exigido pelo JPA. */
-    protected Order() {
+    protected Pedido() {
     }
 
-    public Order(String customerName, Product product, String size, Integer quantity) {
+    public Pedido(String customerName, Produto product, String size, Integer quantity) {
         this.customerName = customerName;
         this.product = product;
         this.size = size;
@@ -71,7 +71,7 @@ public class Order {
         return customerName;
     }
 
-    public Product getProduct() {
+    public Produto getProduct() {
         return product;
     }
 

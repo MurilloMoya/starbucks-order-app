@@ -1,4 +1,4 @@
-package com.murillo.starbucks.entity;
+package com.murillo.starbucks.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,7 +18,7 @@ import java.math.BigDecimal;
  */
 @Entity
 @Table(name = "products")
-public class Product {
+public class Produto {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // a coluna é "serial": quem gera o id é o banco
@@ -38,10 +38,10 @@ public class Product {
     private BigDecimal priceLarge;
 
     /** Construtor vazio exigido pelo JPA para montar o objeto a partir do banco. */
-    protected Product() {
+    protected Produto() {
     }
 
-    public Product(String name, BigDecimal priceSmall, BigDecimal priceMedium, BigDecimal priceLarge) {
+    public Produto(String name, BigDecimal priceSmall, BigDecimal priceMedium, BigDecimal priceLarge) {
         this.name = name;
         this.priceSmall = priceSmall;
         this.priceMedium = priceMedium;

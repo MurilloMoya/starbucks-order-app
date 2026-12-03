@@ -1,6 +1,6 @@
-package com.murillo.starbucks.repository;
+package com.murillo.starbucks.dao;
 
-import com.murillo.starbucks.entity.Order;
+import com.murillo.starbucks.model.Pedido;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 /**
  * Acesso à tabela "orders".
  */
-public interface OrderRepository extends JpaRepository<Order, Integer> {
+public interface PedidoDAO extends JpaRepository<Pedido, Integer> {
 
     /**
      * Apaga o pedido com um único DELETE e devolve quantas linhas foram apagadas (0 ou 1).
@@ -20,5 +20,5 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
      */
     @Modifying
     @Query(value = "DELETE FROM orders WHERE id = :id", nativeQuery = true)
-    int deleteOrderAndCount(@Param("id") Integer id);
+    int excluirPorId(@Param("id") Integer id);
 }
