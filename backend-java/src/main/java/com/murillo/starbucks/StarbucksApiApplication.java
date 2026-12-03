@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * Ponto de entrada da aplicação.
  *
  * Sobe o servidor web embutido (Tomcat) e liga todos os componentes
- * (controllers, services, repositories) encontrados neste pacote e nos subpacotes.
+ * (controllers, services, DAOs) encontrados neste pacote e nos subpacotes.
  */
 @SpringBootApplication
 public class StarbucksApiApplication {

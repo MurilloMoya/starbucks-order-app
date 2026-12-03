@@ -5,5 +5,5 @@ package com.murillo.starbucks.dto;
  *
  * Usada tanto no sucesso do DELETE quanto nos erros simples (ex.: 404).
  */
-public record DetailResponse(String detail) {
+public record MensagemResponse(String detail) {
 }

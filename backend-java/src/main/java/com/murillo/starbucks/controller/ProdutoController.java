@@ -1,7 +1,7 @@
 package com.murillo.starbucks.controller;
 
-import com.murillo.starbucks.dto.ProductResponse;
-import com.murillo.starbucks.service.ProductService;
+import com.murillo.starbucks.dto.ProdutoResponse;
+import com.murillo.starbucks.service.ProdutoService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,17 +14,17 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/products")
-public class ProductController {
+public class ProdutoController {
 
-    private final ProductService productService;
+    private final ProdutoService produtoService;
 
-    public ProductController(ProductService productService) {
-        this.productService = productService;
+    public ProdutoController(ProdutoService produtoService) {
+        this.produtoService = produtoService;
     }
 
     // Lista os produtos -> alimenta o dropdown "Produto" do formulário
     @GetMapping
-    public List<ProductResponse> listProducts() {
-        return productService.listProducts();
+    public List<ProdutoResponse> listarProdutos() {
+        return produtoService.listarProdutos();
     }
 }

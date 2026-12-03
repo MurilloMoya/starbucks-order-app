@@ -1,9 +1,9 @@
 package com.murillo.starbucks.controller;
 
-import com.murillo.starbucks.dto.DetailResponse;
-import com.murillo.starbucks.dto.OrderCreateRequest;
-import com.murillo.starbucks.dto.OrderResponse;
-import com.murillo.starbucks.service.OrderService;
+import com.murillo.starbucks.dto.MensagemResponse;
+import com.murillo.starbucks.dto.PedidoRequest;
+import com.murillo.starbucks.dto.PedidoResponse;
+import com.murillo.starbucks.service.PedidoService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,27 +21,27 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/orders")
-public class OrderController {
+public class PedidoController {
 
-    private static final String ORDER_REMOVED = "Pedido removido com sucesso";
+    private static final String PEDIDO_REMOVIDO = "Pedido removido com sucesso";
 
-    private final OrderService orderService;
+    private final PedidoService pedidoService;
 
-    public OrderController(OrderService orderService) {
-        this.orderService = orderService;
+    public PedidoController(PedidoService pedidoService) {
+        this.pedidoService = pedidoService;
     }
 
     // Cria um pedido -> dispara quando clica em "Adicionar ao pedido"
-    // @Valid aplica as regras do OrderCreateRequest antes de entrar no método.
+    // @Valid aplica as regras do PedidoRequest antes de entrar no método.
     @PostMapping
-    public OrderResponse createOrder(@Valid @RequestBody OrderCreateRequest request) {
-        return orderService.createOrder(request);
+    public PedidoResponse criarPedido(@Valid @RequestBody PedidoRequest pedidoRequest) {
+        return pedidoService.criarPedido(pedidoRequest);
     }
 
     // Deleta um pedido -> dispara quando clica na lixeira
     @DeleteMapping("/{order_id}")
-    public DetailResponse deleteOrder(@PathVariable("order_id") Integer orderId) {
-        orderService.deleteOrder(orderId);
-        return new DetailResponse(ORDER_REMOVED);
+    public MensagemResponse excluirPedido(@PathVariable("order_id") Integer pedidoId) {
+        pedidoService.excluirPedido(pedidoId);
+        return new MensagemResponse(PEDIDO_REMOVIDO);
     }
 }

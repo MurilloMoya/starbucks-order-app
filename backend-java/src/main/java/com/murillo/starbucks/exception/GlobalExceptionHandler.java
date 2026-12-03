@@ -2,9 +2,9 @@ package com.murillo.starbucks.exception;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.murillo.starbucks.dto.DetailResponse;
-import com.murillo.starbucks.dto.ValidationErrorResponse;
-import com.murillo.starbucks.dto.ValidationErrorResponse.FieldErrorDetail;
+import com.murillo.starbucks.dto.ErroValidacaoResponse.ErroCampo;
+import com.murillo.starbucks.dto.ErroValidacaoResponse;
+import com.murillo.starbucks.dto.MensagemResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -40,20 +40,20 @@ public class GlobalExceptionHandler {
     /** Produto ou pedido inexistente -> 404 {"detail": "Pedido não encontrado"}. */
     @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public DetailResponse handleNotFound(ResourceNotFoundException ex) {
-        return new DetailResponse(ex.getMessage());
+    public MensagemResponse handleNotFound(ResourceNotFoundException ex) {
+        return new MensagemResponse(ex.getMessage());
     }
 
     /** Alguma regra do @Valid falhou (nome vazio, quantidade 0, tamanho inválido...) -> 422. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
-    public ValidationErrorResponse handleValidation(MethodArgumentNotValidException ex) {
-        List<FieldErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> new FieldErrorDetail(SNAKE_CASE.translate(error.getField()), error.getDefaultMessage()))
+    public ErroValidacaoResponse handleValidation(MethodArgumentNotValidException ex) {
+        List<ErroCampo> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new ErroCampo(SNAKE_CASE.translate(error.getField()), error.getDefaultMessage()))
                 // ordena para a resposta sair sempre na mesma ordem
-                .sorted(Comparator.comparing(FieldErrorDetail::field).thenComparing(FieldErrorDetail::message))
+                .sorted(Comparator.comparing(ErroCampo::field).thenComparing(ErroCampo::message))
                 .toList();
-        return new ValidationErrorResponse(errors);
+        return new ErroValidacaoResponse(errors);
     }
 
     /**
@@ -62,16 +62,16 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
-    public ValidationErrorResponse handleUnreadableBody(HttpMessageNotReadableException ex) {
+    public ErroValidacaoResponse handleUnreadableBody(HttpMessageNotReadableException ex) {
         JsonMappingException mappingError = findMappingError(ex);
         if (mappingError != null && !mappingError.getPath().isEmpty()) {
             // O caminho já vem com os nomes do JSON (snake_case).
             String field = mappingError.getPath().stream()
                     .map(JsonMappingException.Reference::getFieldName)
                     .collect(Collectors.joining("."));
-            return singleError(field, "Valor inválido para este campo");
+            return erroUnico(field, "Valor inválido para este campo");
         }
-        return singleError("body", "Corpo da requisição ausente ou com JSON inválido");
+        return erroUnico("body", "Corpo da requisição ausente ou com JSON inválido");
     }
 
     /**
@@ -93,11 +93,11 @@ public class GlobalExceptionHandler {
     /** Parâmetro da URL com tipo errado (ex.: DELETE /orders/abc) -> 422. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
-    public ValidationErrorResponse handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+    public ErroValidacaoResponse handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         String message = Integer.class.equals(ex.getRequiredType())
                 ? "Deve ser um número inteiro"
                 : "Valor com tipo inválido";
-        return singleError(ex.getName(), message);
+        return erroUnico(ex.getName(), message);
     }
 
     /**
@@ -111,7 +111,7 @@ public class GlobalExceptionHandler {
      *    (nunca engolir a exceção).
      */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<DetailResponse> handleOtherErrors(Exception ex) {
+    public ResponseEntity<MensagemResponse> handleOtherErrors(Exception ex) {
         if (ex instanceof ErrorResponse requestError) {
             HttpStatusCode status = requestError.getStatusCode();
             if (status.is5xxServerError()) {
@@ -119,12 +119,12 @@ public class GlobalExceptionHandler {
             }
             return ResponseEntity.status(status)
                     .headers(requestError.getHeaders())
-                    .body(new DetailResponse(reasonPhrase(status)));
+                    .body(new MensagemResponse(reasonPhrase(status)));
         }
 
         log.error("Erro inesperado ao processar a requisição", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new DetailResponse("Erro interno do servidor"));
+                .body(new MensagemResponse("Erro interno do servidor"));
     }
 
     /** Nome padrão do status HTTP (ex.: 415 -> "Unsupported Media Type"). */
@@ -133,7 +133,7 @@ public class GlobalExceptionHandler {
         return knownStatus != null ? knownStatus.getReasonPhrase() : "Erro na requisição";
     }
 
-    private static ValidationErrorResponse singleError(String field, String message) {
-        return new ValidationErrorResponse(List.of(new FieldErrorDetail(field, message)));
+    private static ErroValidacaoResponse erroUnico(String field, String message) {
+        return new ErroValidacaoResponse(List.of(new ErroCampo(field, message)));
     }
 }

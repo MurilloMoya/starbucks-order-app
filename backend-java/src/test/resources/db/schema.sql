@@ -1,6 +1,6 @@
 -- Cópia do schema real do banco (lido do PostgreSQL em 28/11/2026), usada SÓ nos testes de integração.
 -- O Testcontainers roda este script num PostgreSQL descartável antes dos testes;
--- depois o Hibernate (ddl-auto=validate) confere se as entities batem com estas tabelas.
+-- depois o Hibernate (ddl-auto=validate) confere se as entidades (pacote model) batem com estas tabelas.
 
 CREATE TABLE products (
     id           SERIAL PRIMARY KEY,

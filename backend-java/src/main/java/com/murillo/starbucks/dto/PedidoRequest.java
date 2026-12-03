@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
  * o controller nem é executado e a API responde 422.
  * Os valores de "size" são exatamente os que o <select> do index.html envia.
  */
-public record OrderCreateRequest(
+public record PedidoRequest(
 
         @NotBlank(message = "O nome do cliente é obrigatório")
         @Size(max = 50, message = "O nome do cliente deve ter no máximo 50 caracteres")
@@ -31,12 +31,12 @@ public record OrderCreateRequest(
 ) {
 
     /** Valor usado quando o cliente não envia quantity. */
-    private static final int DEFAULT_QUANTITY = 1;
+    private static final int QUANTIDADE_PADRAO = 1;
 
     // Construtor compacto do record: roda antes de os campos serem atribuídos.
-    public OrderCreateRequest {
+    public PedidoRequest {
         if (quantity == null) {
-            quantity = DEFAULT_QUANTITY;
+            quantity = QUANTIDADE_PADRAO;
         }
     }
 }
