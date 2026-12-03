@@ -10,6 +10,13 @@ Praticar e demonstrar habilidades de desenvolvimento full stack através da recr
 
 O back-end começou em Python (FastAPI) e foi migrado para Java mantendo o mesmo contrato de API. Veja o [histórico da migração](#-histórico-da-migração).
 
+## 🌐 Projeto online
+
+- **Site:** https://coffee-clone-murillo.netlify.app
+- **API:** https://coffee-clone-api.onrender.com/products
+
+> A API roda no plano gratuito do Render, que "dorme" depois de 15 minutos sem uso. No primeiro acesso, o cardápio pode levar cerca de 1 minuto para carregar. A página mostra um aviso enquanto isso.
+
 ## 🚀 Tecnologias utilizadas
 
 **Front-end**
@@ -83,9 +90,10 @@ starbucks-order-app/
 ├── src/
 │   ├── css/
 │   ├── js/
-│   │   └── script.js         ← constante API_URL com o endereço da API
+│   │   └── script.js         ← API_URL: local (localhost) ou publicada (Render)
 │   └── images/
 └── backend-java/
+    ├── Dockerfile            ← imagem usada no deploy do Render
     ├── pom.xml
     ├── mvnw / mvnw.cmd       ← Maven Wrapper
     └── src/
@@ -108,9 +116,7 @@ starbucks-order-app/
 - [x] Back-end em Java (Spring Boot), migrado da versão em Python
 - [x] Integração front-end + back-end (CRUD de pedidos)
 - [ ] Migração para Spring Boot 4.x
-- [ ] Deploy (front-end e back-end hospedados)
-
-**Próximo passo:** publicar o projeto online. O front-end pode ser hospedado na Vercel; o back-end e o banco (PostgreSQL) precisam de um serviço como Render ou Railway.
+- [x] Deploy: front-end na Netlify, API no Render e banco no Neon
 
 ## 💻 Como rodar localmente
 
@@ -152,6 +158,8 @@ DB_NAME=starbucks_db
 | `DB_HOST` | não | `localhost` | endereço do banco |
 | `DB_PORT` | não | `5432` | porta do banco |
 | `PORT` | não | `8080` | porta da API |
+| `DB_SSLMODE` | não | `prefer` | modo SSL da conexão (`require` em bancos na nuvem, como o Neon) |
+| `CORS_ALLOWED_ORIGINS` | não | `http://localhost:*,http://127.0.0.1:*` | sites que podem chamar a API pelo navegador, separados por vírgula |
 
 > O `.env` está no `.gitignore`. Nunca coloque credenciais direto no código. Variáveis de ambiente definidas no sistema têm prioridade sobre o `.env`.
 
@@ -178,9 +186,11 @@ A API sobe em `http://localhost:8080`. Se você tiver mais de um JDK instalado, 
 A configuração fica em [`application.properties`](backend-java/src/main/resources/application.properties). O Hibernate roda com `ddl-auto=validate`: ele só confere se as entidades batem com as tabelas e nunca altera o schema.
 
 ### 5. Abra o front-end
-Abra o `index.html` no navegador (ou use a extensão *Live Server* no VSCode) com a API já rodando.
+Com a API rodando, abra o `index.html` pela extensão *Live Server* do VSCode (ou outro servidor local, como `python -m http.server 5500`).
 
-O front chama a API pelo endereço da constante `API_URL`, no topo de [`src/js/script.js`](src/js/script.js). Se mudar a porta da API, atualize essa constante também.
+Abrir o arquivo direto (duplo clique, `file://`) não funciona: o navegador envia a origem `null`, e o CORS da API só libera `localhost` e `127.0.0.1`.
+
+O endereço da API fica na constante `API_URL`, no topo de [`src/js/script.js`](src/js/script.js). Ela é escolhida automaticamente: em `localhost`/`127.0.0.1` o front usa `http://localhost:8080`; publicado, usa a API do Render. Se mudar a porta local da API, atualize essa constante também.
 
 ## 🧪 Testes
 
@@ -229,7 +239,22 @@ O que mudou de propósito na migração:
 - **Formato do erro de validação:** o FastAPI devolvia a lista de erros do Pydantic (`type`, `loc`, `msg`); a versão Java devolve `{"field", "message"}`, com mensagens em português. O status continua `422`.
 - **Porta:** a API passou de `8000` para `8080`.
 
+## ☁️ Deploy
+
+| Parte | Serviço | Como é publicada |
+|-------|---------|------------------|
+| Front-end | Netlify | a cada push na `main`, direto do GitHub (só arquivos versionados, então o `.env` nunca sobe) |
+| API | Render (plano gratuito) | a cada push na `main`, construindo a imagem do [`backend-java/Dockerfile`](backend-java/Dockerfile) |
+| Banco | Neon (PostgreSQL 18) | tabelas criadas com o mesmo DDL de [`schema.sql`](backend-java/src/test/resources/db/schema.sql) |
+
+As credenciais do banco ficam **só nas variáveis de ambiente do Render**: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` e `DB_SSLMODE=require`. Lá também fica `CORS_ALLOWED_ORIGINS` com o domínio da Netlify, então nenhum outro site consegue chamar a API pelo navegador.
+
+O `Dockerfile` compila o projeto com o JDK e roda o `.jar` numa imagem só com o JRE, com um usuário sem privilégios e a JVM ajustada para os 512 MB do plano gratuito. Os testes não rodam dentro do Docker, porque os de integração precisam do próprio Docker (Testcontainers). Eles rodam antes, com `./mvnw test`.
+
 ## ⚠️ Limitações conhecidas
+
+- **Primeiro acesso lento:** no plano gratuito do Render, a API desliga depois de 15 minutos sem uso e leva cerca de 1 minuto para voltar.
+- **Fotos com a marca:** o logo foi trocado por texto, mas as fotos das bebidas ainda mostram a marca impressa nos copos.
 
 - **Spring Boot 3.5 fora do suporte gratuito:** a linha 3.x deixou de receber correções gratuitas (a 3.5.16, de junho de 2026, foi a última). A migração para o **Spring Boot 4.x** está planejada.
 - **`quantity: null` vira 1:** enviar `"quantity": null` explicitamente tem o mesmo efeito de não enviar o campo (vale o padrão 1), em vez de ser recusado com `422`.

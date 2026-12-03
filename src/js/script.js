@@ -1,4 +1,9 @@
-const API_URL = 'http://localhost:8080';
+// Aberto na própria máquina (Live Server ou localhost), o front usa a API local.
+// Publicado na Netlify, usa a API hospedada no Render.
+const LOCAL_HOSTNAMES = ['localhost', '127.0.0.1'];
+const API_URL = LOCAL_HOSTNAMES.includes(window.location.hostname)
+    ? 'http://localhost:8080'
+    : 'https://coffee-clone-api.onrender.com';
 
 const mobileBtn = document.querySelector('.btn-mobile');
 const navLinks = document.getElementById('nav-links');
@@ -153,7 +158,13 @@ function requestApi(path, options) {
 }
 
 const orderProductSelect = document.getElementById('order-product');
+const orderLoading = document.getElementById('order-loading');
+const orderSubmit = document.getElementById('order-submit');
 let products = [];
+
+// O botão começa desabilitado no HTML e só é liberado quando o cardápio chega.
+// No plano gratuito do Render a API "dorme" e a primeira chamada pode demorar,
+// por isso o aviso de carregamento fica visível até a resposta (ou o erro).
 
 requestApi('/products')
     .then((data) => {
@@ -166,10 +177,15 @@ requestApi('/products')
             option.textContent = product.name;
             orderProductSelect.appendChild(option);
         });
+
+        orderSubmit.disabled = false;
     })
     .catch((error) => {
         showOrderError(PRODUCTS_NOT_LOADED_MESSAGE);
         console.error(error);
+    })
+    .finally(() => {
+        orderLoading.classList.add('hide');
     });
 
 function getSizePrice(product, size) {

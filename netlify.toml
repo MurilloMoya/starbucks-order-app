@@ -1,0 +1,4 @@
+# Configuração da Netlify: o front é estático (HTML, CSS e JS puros), então não há build.
+# A pasta publicada é a raiz do repositório, onde está o index.html.
+[build]
+  publish = "."

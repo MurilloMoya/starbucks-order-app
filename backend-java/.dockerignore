@@ -1,0 +1,6 @@
+# Arquivos que não entram na imagem: o build é feito do zero dentro do Docker,
+# e nenhum arquivo de segredo pode ir junto.
+target/
+.env
+*.iml
+.idea/

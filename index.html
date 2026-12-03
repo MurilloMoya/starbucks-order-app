@@ -11,17 +11,16 @@
       referrerpolicy="no-referrer"
     />
     <link rel="stylesheet" href="src/css/syles.css" />
-    <title>Starbucks</title>
+    <title>Starbucks Clone | Projeto de estudo</title>
   </head>
   <body>
     <!-- HEADER -->
     <header id="header">
       <nav class="navbar">
-        <img
-          src="src/images/logo-starbucks.png"
-          alt="Logo Starbucks"
-          class="logo"
-        />
+        <a href="#home" class="logo">
+          <i class="fa-solid fa-mug-hot" aria-hidden="true"></i>
+          Starbucks <span>Clone</span>
+        </a>
         <button class="btn btn-mobile" id="menu-toggle">
           <i class="fa-solid fa-bars"></i>
         </button>
@@ -54,7 +53,7 @@
       <section id="home">
         <img
           src="src/images/detail.png"
-          alt="Starbucks Drink"
+          alt="Frappuccino com chantilly e grãos de café"
           class="home-image"
         />
 
@@ -80,7 +79,7 @@
 
         <div class="trending-cards">
           <div class="trending-card">
-            <img src="./src/images/trending/card1.png" alt="Starbucks Drink" />
+            <img src="./src/images/trending/card1.png" alt="Frappuccino de avelã" />
 
             <div class="trending-rate">
               <p>5 <i class="fa-solid fa-star"></i></p>
@@ -92,7 +91,7 @@
             </p>
           </div>
           <div class="trending-card">
-            <img src="./src/images/trending/card2.png" alt="Starbucks Drink" />
+            <img src="./src/images/trending/card2.png" alt="Frappuccino de pistache" />
 
             <div class="trending-rate">
               <p>5 <i class="fa-solid fa-star"></i></p>
@@ -105,7 +104,7 @@
           </div>
 
           <div class="trending-card">
-            <img src="./src/images/trending/card3.png" alt="Starbucks Drink" />
+            <img src="./src/images/trending/card3.png" alt="Frappuccino de morango" />
 
             <div class="trending-rate">
               <p>5 <i class="fa-solid fa-star"></i></p>
@@ -157,7 +156,7 @@
 
         <div class="products-cards">
           <div class="product-card">
-            <img src="src/images/products/1.png" alt="Starbucks Drink" />
+            <img src="src/images/products/1.png" alt="Moccha de chocolate" />
 
             <div class="product-content">
               <h3>Moccha</h3>
@@ -166,7 +165,7 @@
           </div>
 
           <div class="product-card">
-            <img src="src/images/products/2.png" alt="Starbucks Drink" />
+            <img src="src/images/products/2.png" alt="Moccha de morango" />
 
             <div class="product-content">
               <h3>Moccha</h3>
@@ -175,7 +174,7 @@
           </div>
 
           <div class="product-card">
-            <img src="src/images/products/3.png" alt="Starbucks Drink" />
+            <img src="src/images/products/3.png" alt="Moccha de café" />
 
             <div class="product-content">
               <h3>Moccha</h3>
@@ -184,7 +183,7 @@
           </div>
 
           <div class="product-card">
-            <img src="src/images/products/4.png" alt="Starbucks Drink" />
+            <img src="src/images/products/4.png" alt="Moccha de manga" />
 
             <div class="product-content">
               <h3>Moccha</h3>
@@ -252,7 +251,12 @@
             />
           </div>
 
-          <button type="submit" class="btn btn-default">
+          <p class="order-loading" id="order-loading" role="status">
+            <i class="fa-solid fa-spinner fa-spin-pulse" aria-hidden="true"></i>
+            <span>Carregando o cardápio… O servidor gratuito pode levar até 1 minuto para acordar.</span>
+          </p>
+
+          <button type="submit" class="btn btn-default" id="order-submit" disabled>
             <i class="fa-solid fa-cart-plus"></i> Adicionar ao pedido
           </button>
 
@@ -270,7 +274,7 @@
     </main>
 
     <footer>
-      <p>&copy; 2026 Starbucks. Feito por Murillo Moya.</p>
+      <p>Projeto de estudo, sem relação com a Starbucks. Feito por Murillo Moya.</p>
     </footer>
 
     <button id="back-to-top" class="back-to-top" aria-label="Voltar ao topo">

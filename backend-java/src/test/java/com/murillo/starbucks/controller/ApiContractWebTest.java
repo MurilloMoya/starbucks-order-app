@@ -268,13 +268,24 @@ class ApiContractWebTest {
         verify(pedidoService, never()).criarPedido(any());
     }
 
-    @Test
-    void preflightCors_liberaQualquerOrigem() throws Exception {
+    // Sem a variável CORS_ALLOWED_ORIGINS, só o front rodando na própria máquina é liberado.
+    @ParameterizedTest
+    @CsvSource({"http://127.0.0.1:5501", "http://localhost:5500"})
+    void preflightCors_liberaFrontLocalPorPadrao(String origemLocal) throws Exception {
         mockMvc.perform(options("/orders")
-                        .header("Origin", "http://127.0.0.1:5501")
+                        .header("Origin", origemLocal)
                         .header("Access-Control-Request-Method", "POST")
                         .header("Access-Control-Request-Headers", "content-type"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Access-Control-Allow-Origin", "*"));
+                .andExpect(header().string("Access-Control-Allow-Origin", origemLocal));
+    }
+
+    @Test
+    void preflightCors_bloqueiaOrigemDesconhecida() throws Exception {
+        mockMvc.perform(options("/orders")
+                        .header("Origin", "https://site-desconhecido.com")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 }
