@@ -15,7 +15,7 @@ O back-end começou em Python (FastAPI) e foi migrado para Java mantendo o mesmo
 - **Site:** https://coffee-clone-murillo.netlify.app
 - **API:** https://coffee-clone-api.onrender.com/products
 
-> A API roda no plano gratuito do Render, que "dorme" depois de 15 minutos sem uso. No primeiro acesso, o cardápio pode levar cerca de 1 minuto para carregar. A página mostra um aviso enquanto isso.
+> A API roda no plano gratuito do Render, que "dorme" depois de 15 minutos sem uso. No primeiro acesso, o cardápio pode levar até 2 minutos para carregar. A página mostra um aviso enquanto isso.
 
 ## 🚀 Tecnologias utilizadas
 
@@ -253,7 +253,7 @@ O `Dockerfile` compila o projeto com o JDK e roda o `.jar` numa imagem só com o
 
 ## ⚠️ Limitações conhecidas
 
-- **Primeiro acesso lento:** no plano gratuito do Render, a API desliga depois de 15 minutos sem uso e leva cerca de 1 minuto para voltar.
+- **Primeiro acesso lento:** no plano gratuito do Render, a API desliga depois de 15 minutos sem uso e leva até 2 minutos para voltar (o Spring Boot sozinho leva cerca de 90 segundos para subir no CPU do plano gratuito).
 - **Fotos com a marca:** o logo foi trocado por texto, mas as fotos das bebidas ainda mostram a marca impressa nos copos.
 
 - **Spring Boot 3.5 fora do suporte gratuito:** a linha 3.x deixou de receber correções gratuitas (a 3.5.16, de junho de 2026, foi a última). A migração para o **Spring Boot 4.x** está planejada.
