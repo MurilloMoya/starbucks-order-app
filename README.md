@@ -92,8 +92,8 @@ LanginPage_Starbucks_BC_PY/
         ├── main/java/com/murillo/starbucks/
         │   ├── controller/   ← rotas HTTP
         │   ├── service/      ← regras de negócio
-        │   ├── repository/   ← acesso ao banco
-        │   ├── entity/       ← tabelas mapeadas (JPA)
+        │   ├── dao/          ← acesso ao banco (ProdutoDAO, PedidoDAO)
+        │   ├── model/        ← entidades mapeadas nas tabelas (Produto, Pedido)
         │   ├── dto/          ← JSON de entrada e saída
         │   ├── exception/    ← tratamento de erros centralizado
         │   └── config/       ← CORS e formatação de datas
@@ -175,7 +175,7 @@ mvnw.cmd spring-boot:run
 
 A API sobe em `http://localhost:8080`. Se você tiver mais de um JDK instalado, aponte o `JAVA_HOME` para o JDK 21 antes de rodar.
 
-A configuração fica em [`application.properties`](backend-java/src/main/resources/application.properties). O Hibernate roda com `ddl-auto=validate`: ele só confere se as entities batem com as tabelas e nunca altera o schema.
+A configuração fica em [`application.properties`](backend-java/src/main/resources/application.properties). O Hibernate roda com `ddl-auto=validate`: ele só confere se as entidades batem com as tabelas e nunca altera o schema.
 
 ### 5. Abra o front-end
 Abra o `index.html` no navegador (ou use a extensão *Live Server* no VSCode) com a API já rodando.
@@ -213,8 +213,8 @@ Equivalência entre as peças das duas versões:
 | Framework web / rotas | FastAPI (`@app.get`, `@app.post`) | Spring Web (`@RestController`, `@GetMapping`, `@PostMapping`) |
 | Servidor | Uvicorn | Tomcat embutido no Spring Boot |
 | ORM | SQLAlchemy | Spring Data JPA (Hibernate) |
-| Mapeamento das tabelas | `models.py` (`class Product(Base)`) | `entity/` (`@Entity class Product`) |
-| Consultas ao banco | `db.query(models.Product)` | `ProductRepository extends JpaRepository` |
+| Mapeamento das tabelas | `models.py` (`class Product(Base)`) | `model/` (`@Entity class Produto`) |
+| Consultas ao banco | `db.query(models.Product)` | `ProdutoDAO extends JpaRepository` |
 | Schemas de entrada e saída | Pydantic (`BaseModel`) | DTOs em `record` (`dto/`) |
 | Validação | tipos do Pydantic | Bean Validation (`@NotBlank`, `@Min`, `@Pattern`) |
 | Sessão do banco por requisição | `Depends(get_db)` | injeção de dependência pelo construtor |
