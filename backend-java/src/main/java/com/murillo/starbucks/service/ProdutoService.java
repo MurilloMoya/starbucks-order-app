@@ -1,7 +1,7 @@
 package com.murillo.starbucks.service;
 
-import com.murillo.starbucks.dto.ProductResponse;
-import com.murillo.starbucks.repository.ProductRepository;
+import com.murillo.starbucks.dao.ProdutoDAO;
+import com.murillo.starbucks.dto.ProdutoResponse;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,16 +11,16 @@ import java.util.List;
 /**
  * Regras de negócio de produtos.
  *
- * O repository chega pelo construtor (injeção de dependência): quem cria e entrega
+ * O DAO chega pelo construtor (injeção de dependência): quem cria e entrega
  * a instância é o Spring, e o teste pode passar um mock no lugar.
  */
 @Service
-public class ProductService {
+public class ProdutoService {
 
-    private final ProductRepository productRepository;
+    private final ProdutoDAO produtoDAO;
 
-    public ProductService(ProductRepository productRepository) {
-        this.productRepository = productRepository;
+    public ProdutoService(ProdutoDAO produtoDAO) {
+        this.produtoDAO = produtoDAO;
     }
 
     /**
@@ -28,9 +28,9 @@ public class ProductService {
      * (ela pode mudar depois de um UPDATE), e o dropdown do front mudaria de ordem.
      */
     @Transactional(readOnly = true)
-    public List<ProductResponse> listProducts() {
-        return productRepository.findAll(Sort.by("id")).stream()
-                .map(ProductResponse::from)
+    public List<ProdutoResponse> listarProdutos() {
+        return produtoDAO.findAll(Sort.by("id")).stream()
+                .map(ProdutoResponse::from)
                 .toList();
     }
 }

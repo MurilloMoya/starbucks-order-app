@@ -1,6 +1,6 @@
-package com.murillo.starbucks.repository;
+package com.murillo.starbucks.dao;
 
-import com.murillo.starbucks.entity.Product;
+import com.murillo.starbucks.model.Produto;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -8,5 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  *
  * Só a interface basta: o Spring Data gera a implementação com findAll(), findById() etc.
  */
-public interface ProductRepository extends JpaRepository<Product, Integer> {
+public interface ProdutoDAO extends JpaRepository<Produto, Integer> {
 }
